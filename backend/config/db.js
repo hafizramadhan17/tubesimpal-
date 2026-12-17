@@ -2,10 +2,10 @@ const { Pool } = require('pg');
 
 // koneksi PostgreSQL
 const pool = new Pool({
-  user: 'ardian',
+  user: 'ghizar',
   host: 'localhost',
-  database: 'greenmarket',
-  password: 'ardian123',
+  database: 'reusemarket',
+  password: 'ghizar123',
   port: 5434,
 });
 
