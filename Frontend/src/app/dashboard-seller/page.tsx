@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -150,7 +151,7 @@ export default function DashboardSeller() {
       try {
         setLoading(true);
 
-        const response = await fetch("https://greenmarket-backend-7o2xj2169.vercel.app/api/products");
+        const response = await fetch(`${REUSEMARKET_API_URL}/api/products`);
 
         if (!response.ok) {
           throw new Error("Gagal mengambil data produk seller");
@@ -419,7 +420,7 @@ export default function DashboardSeller() {
               className={`flex justify-between items-end mb-8 ${shouldAnimate ? "animate-fade-in-up delay-300" : "opacity-0"}`}
             >
               <h3 className="text-2xl font-[800] text-[#1a2e1f] tracking-tight m-0">
-                Katalog Produk GreenMarket
+                Katalog Produk ReUseMarket
               </h3>
             </div>
 
