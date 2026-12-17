@@ -45,7 +45,7 @@ app.use(express.json());
 
 // Root endpoint
 app.get("/", (req, res) => {
-  res.send("Backend GreenMarket running");
+  res.send("Backend ReUseMarket running");
 });
 
 // API routes
