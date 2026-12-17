@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -71,7 +72,7 @@ export default function RegisterPenjual() {
 
     try {
       const response = await fetch(
-        `https://greenmarket-backend-7o2xj2169.vercel.app/api/users/upgrade/${userId}`,
+        `${REUSEMARKET_API_URL}/api/users/upgrade/${userId}`,
         {
           method: "PUT",
           headers: {
@@ -293,7 +294,7 @@ export default function RegisterPenjual() {
                     </label>
                     <input
                       type="text"
-                      placeholder="Contoh: Green Solutions"
+                      placeholder="Contoh: ReUse Solutions"
                       value={namaToko}
                       onChange={(e) => setNamaToko(e.target.value)}
                       className="w-full px-5 py-4 border border-white/10 rounded-2xl outline-none focus:border-[#2fa84f] focus:ring-1 focus:ring-[#2fa84f] focus:bg-[#1a1f1b] text-sm text-white bg-[#1a1f1b]/50 shadow-inner transition-all placeholder:text-gray-600"
@@ -306,7 +307,7 @@ export default function RegisterPenjual() {
                     </label>
                     <input
                       type="email"
-                      placeholder="toko@greenmarket.id"
+                      placeholder="toko@reusemarket.id"
                       value={emailBisnis}
                       onChange={(e) => setEmailBisnis(e.target.value)}
                       className="w-full px-5 py-4 border border-white/10 rounded-2xl outline-none focus:border-[#2fa84f] focus:ring-1 focus:ring-[#2fa84f] focus:bg-[#1a1f1b] text-sm text-white bg-[#1a1f1b]/50 shadow-inner transition-all placeholder:text-gray-600"
