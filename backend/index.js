@@ -20,8 +20,7 @@ const app = express();
 // Allowed frontend origins
 const allowedOrigins = [
   "http://localhost:3000",
-  "https://project-76nni.vercel.app",
-  "https://project-76nni-git-main-ardianmaulana92251-gmailcoms-projects.vercel.app",
+  "https://reusemarket.vercel.app",
 ];
 
 app.use(
