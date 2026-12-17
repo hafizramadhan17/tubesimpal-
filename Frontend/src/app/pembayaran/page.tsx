@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -93,7 +94,7 @@ function PembayaranContent() {
   const fetchMetodePembayaran = async () => {
     try {
       const response = await fetch(
-        "https://greenmarket-backend-7o2xj2169.vercel.app/api/metode-pembayaran",
+        `${REUSEMARKET_API_URL}/api/metode-pembayaran`,
       );
       const data = await response.json();
 
@@ -124,7 +125,7 @@ function PembayaranContent() {
 
     try {
       const response = await fetch(
-        `https://greenmarket-backend-7o2xj2169.vercel.app/api/alamat/${uid}`,
+        `${REUSEMARKET_API_URL}/api/alamat/${uid}`,
       );
       const data = await response.json();
 
@@ -168,7 +169,7 @@ function PembayaranContent() {
     try {
       setIsPaymentLoading(true);
       const response = await fetch(
-        `https://greenmarket-backend-7o2xj2169.vercel.app/api/products/${produkId}`,
+        `${REUSEMARKET_API_URL}/api/products/${produkId}`,
       );
       const data = await response.json();
 
@@ -190,7 +191,7 @@ function PembayaranContent() {
 
   const fetchJasaKirim = async () => {
     try {
-      const response = await fetch("https://greenmarket-backend-7o2xj2169.vercel.app/api/jasa-kirim");
+      const response = await fetch(`${REUSEMARKET_API_URL}/api/jasa-kirim`);
       const data = await response.json();
 
       if (!response.ok) {
@@ -244,7 +245,7 @@ function PembayaranContent() {
     product?.foto_produk ||
     product?.foto_produk_list?.[0] ||
     product?.fotos?.[0]?.url_foto ||
-    "https://placehold.co/120x120/e9f7ec/2fa84f?text=GreenMarket";
+    "https://placehold.co/120x120/e9f7ec/2fa84f?text=ReUseMarket";
 
   const handleQuantity = (type: "min" | "plus") => {
     if (!product) return;
@@ -320,7 +321,7 @@ function PembayaranContent() {
           kuantitas: quantity,
         };
 
-      const response = await fetch("https://greenmarket-backend-7o2xj2169.vercel.app/api/transaksi", {
+      const response = await fetch(`${REUSEMARKET_API_URL}/api/transaksi`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -576,7 +577,7 @@ function PembayaranContent() {
               href="/dashboard-buyer"
               className="text-[#31405f] hover:text-[#2fa84f] transition-colors no-underline"
             >
-              GreenMarket
+              ReUseMarket
             </Link>
 
             <span className="text-[#31405f]">/</span>
@@ -613,7 +614,7 @@ function PembayaranContent() {
                         const image =
                           item.foto_produk ||
                           item.foto_produk_list?.[0] ||
-                          "https://placehold.co/120x120/e9f7ec/2fa84f?text=GreenMarket";
+                          "https://placehold.co/120x120/e9f7ec/2fa84f?text=ReUseMarket";
 
                         return (
                           <div
@@ -661,7 +662,7 @@ function PembayaranContent() {
 
                       <div>
                         <p className="text-[13px] text-gray-500 font-semibold mb-1">
-                          {product!.seller?.username || "GreenMarket Store"}
+                          {product!.seller?.username || "ReUseMarket Store"}
                         </p>
 
                         <h2 className="text-[30px] font-black text-[#1f1f1f] leading-tight mb-2">
