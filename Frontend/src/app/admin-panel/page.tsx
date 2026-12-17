@@ -1,6 +1,6 @@
 "use client";
 
-import { REUSEMARKET_API_URL } from "@/lib/api";
+import { apiFetch, REUSEMARKET_API_URL } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
@@ -53,6 +53,8 @@ export default function AdminPanel() {
     activeProducts: number;
     pendingProducts: number;
     totalTransactions: number;
+    recent: { id_transaksi:string; tanggal_transaksi:string; total_harga:number;
+      status_transaksi:string; user:{username:string} }[];
   } | null>(null);
 
   const [latestProducts, setLatestProducts] = useState<any[]>([]);
@@ -90,8 +92,8 @@ export default function AdminPanel() {
 
     const fetchUsers = async () => {
       try {
-        const response = await fetch(
-          `${REUSEMARKET_API_URL}/admin/users?role=${role}`,
+        const response = await apiFetch(
+          `${REUSEMARKET_API_URL}/admin/users`,
         );
         const data = await response.json();
         if (response.ok) setUsers(data);
@@ -104,8 +106,8 @@ export default function AdminPanel() {
 
     const fetchStats = async () => {
       try {
-        const response = await fetch(
-          `${REUSEMARKET_API_URL}/admin/stats?role=${role}`,
+        const response = await apiFetch(
+          `${REUSEMARKET_API_URL}/admin/stats`,
         );
         const data = await response.json();
         if (response.ok) setStats(data);
@@ -116,7 +118,7 @@ export default function AdminPanel() {
 
     const fetchLatestProducts = async () => {
       try {
-        const response = await fetch(`${REUSEMARKET_API_URL}/api/products`);
+        const response = await apiFetch(`${REUSEMARKET_API_URL}/api/products`);
         const data = await response.json();
         if (response.ok) {
           setLatestProducts(Array.isArray(data) ? data.slice(0, 5) : []);
@@ -652,18 +654,18 @@ export default function AdminPanel() {
                 </div>
               </div>
 
-              {/* Kolom 3: Status Transaksi */}
-              <div className="bg-[#07110a]/50 p-5 rounded-2xl border border-white/5 flex flex-col h-[320px] justify-center items-center text-center hover:border-white/10 transition-all duration-300">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-[#2fa84f]/20 flex items-center justify-center text-[#2fa84f] mb-4">
-                  <Activity className="w-5 h-5" />
-                </div>
-                <h4 className="text-xs font-black text-white uppercase tracking-wider mb-2">
-                  Transaksi belum tersedia
-                </h4>
-                <p className="text-[9px] text-gray-500 max-w-[200px] leading-relaxed mb-0">
-                  Fitur monitoring transaksi sistem global akan aktif setelah endpoint dedicated <code className="text-[#2fa84f] bg-white/5 px-1 py-0.5 rounded">GET /admin/transactions</code> tersedia pada database backend.
-                </p>
-              </div>
+              <section className="bg-[#07110a]/50 p-5 rounded-2xl h-[320px] overflow-auto text-white">
+                <h4 className="font-bold text-sm">Transaksi terbaru</h4>
+                {stats?.recent?.length === 0 && <p>Belum ada transaksi.</p>}
+                {stats?.recent?.map(t => (
+                  <article className="border-b border-white/10 py-3 text-xs" key={t.id_transaksi}>
+                    <strong>{t.user.username} · Rp {t.total_harga.toLocaleString("id-ID")}</strong>
+                    <div className="text-emerald-400">{t.status_transaksi.replaceAll("_"," ")}</div>
+                    <div>{new Date(t.tanggal_transaksi).toLocaleString("id-ID")}</div>
+                    <small>{t.id_transaksi}</small>
+                  </article>
+                ))}
+              </section>
             </div>
           </div>
 

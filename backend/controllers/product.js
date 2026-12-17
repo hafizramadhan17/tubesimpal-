@@ -153,7 +153,7 @@ const getProductById = async (req, res) => {
 // 3. POST: Membuat produk baru
 const createProduct = async (req, res) => {
   try {
-    const body = req.body || {};
+    const body = { ...req.body, id_user: req.user.id };
 
     const {
       nama_produk,
@@ -220,7 +220,7 @@ const createProduct = async (req, res) => {
 const updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    const body = req.body || {};
+    const body = { ...req.body, id_user: req.user.id };
 
     const {
       id_user,
@@ -321,7 +321,7 @@ const updateProduct = async (req, res) => {
 const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    const { userId } = req.query;
+    const userId = req.user.id;
 
     const product = await prisma.produk.findUnique({
       where: {

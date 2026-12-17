@@ -1,6 +1,6 @@
 "use client";
 
-import { REUSEMARKET_API_URL } from "@/lib/api";
+import { apiFetch, REUSEMARKET_API_URL } from "@/lib/api";
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -33,6 +33,7 @@ interface MetodePembayaran {
   id_metode: string;
   nama_metode: string;
   kode_metode: string;
+  tersedia?: boolean;
 }
 
 interface Address {
@@ -93,7 +94,7 @@ function PembayaranContent() {
 
   const fetchMetodePembayaran = async () => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${REUSEMARKET_API_URL}/api/metode-pembayaran`,
       );
       const data = await response.json();
@@ -107,7 +108,7 @@ function PembayaranContent() {
 
       if (data.length > 0) {
         const defaultMethod =
-          data.find((item: MetodePembayaran) => item.kode_metode === "QRIS") ||
+          data.find((item: MetodePembayaran) => item.kode_metode === "CASH") ||
           data[0];
 
         setSelectedPayment(defaultMethod.id_metode);
@@ -124,7 +125,7 @@ function PembayaranContent() {
     }
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${REUSEMARKET_API_URL}/api/alamat/${uid}`,
       );
       const data = await response.json();
@@ -168,7 +169,7 @@ function PembayaranContent() {
 
     try {
       setIsPaymentLoading(true);
-      const response = await fetch(
+      const response = await apiFetch(
         `${REUSEMARKET_API_URL}/api/products/${produkId}`,
       );
       const data = await response.json();
@@ -191,7 +192,7 @@ function PembayaranContent() {
 
   const fetchJasaKirim = async () => {
     try {
-      const response = await fetch(`${REUSEMARKET_API_URL}/api/jasa-kirim`);
+      const response = await apiFetch(`${REUSEMARKET_API_URL}/api/jasa-kirim`);
       const data = await response.json();
 
       if (!response.ok) {
@@ -321,7 +322,7 @@ function PembayaranContent() {
           kuantitas: quantity,
         };
 
-      const response = await fetch(`${REUSEMARKET_API_URL}/api/transaksi`, {
+      const response = await apiFetch(`${REUSEMARKET_API_URL}/api/transaksi`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -926,6 +927,7 @@ function PembayaranContent() {
                     <input
                       type="radio"
                       name="payment"
+                      disabled={item.kode_metode === "QRIS" && (!item.tersedia || !process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY?.startsWith("SB-Mid-client-"))}
                       checked={selectedPayment === item.id_metode}
                       onChange={() => setSelectedPayment(item.id_metode)}
                       className="w-4 h-4 accent-[#2fa84f]"

@@ -190,6 +190,8 @@ export default function DashboardBuyer() {
   const [loading, setLoading] = useState(true);
   const [userName, setUserName] = useState<string>("User");
   const [userRoleState, setUserRoleState] = useState<string>("");
+  const [minPrice,setMinPrice] = useState("");
+  const [maxPrice,setMaxPrice] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [categories, setCategories] = useState<Kategori[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -366,6 +368,8 @@ export default function DashboardBuyer() {
   }, [router, selectedCategories]);
 
   const resetFilters = () => {
+    setMinPrice("");
+    setMaxPrice("");
     setSelectedCategories([]);
   };
 
@@ -403,7 +407,7 @@ export default function DashboardBuyer() {
     );
   }
 
-  const filteredProducts = dbProducts.filter(
+  const filteredProducts = dbProducts.filter(p => (!minPrice || p.harga >= Number(minPrice)) && (!maxPrice || p.harga <= Number(maxPrice))).filter(
     (p) =>
       p.nama_produk?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       p.kategori?.nama_kategori
@@ -627,6 +631,12 @@ export default function DashboardBuyer() {
                 ))}
               </div>
 
+              <fieldset className="my-5 space-y-2 text-white">
+                <legend className="font-semibold">Harga (Rp)</legend>
+                <input type="number" min="0" aria-label="Harga minimum" placeholder="Minimum" value={minPrice} onChange={e=>setMinPrice(e.target.value)} className="w-full rounded-xl bg-white/10 p-3" />
+                <input type="number" min="0" aria-label="Harga maksimum" placeholder="Maksimum" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} className="w-full rounded-xl bg-white/10 p-3" />
+                {maxPrice && Number(minPrice)>Number(maxPrice) && <small>Maksimum harus lebih besar atau sama dengan minimum.</small>}
+              </fieldset>
               <button
                 onClick={resetFilters}
                 className="w-full py-3.5 bg-white/5 text-gray-400 border border-transparent hover:border-white/10 rounded-2xl font-bold text-xs hover:bg-[#2fa84f] hover:text-white transition-all uppercase tracking-widest"

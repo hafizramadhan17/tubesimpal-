@@ -1,6 +1,6 @@
 "use client";
 
-import { REUSEMARKET_API_URL } from "@/lib/api";
+import { apiFetch, REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -232,7 +232,7 @@ function PesananContent() {
           ? `${REUSEMARKET_API_URL}/api/transaksi/seller/${userId}`
           : `${REUSEMARKET_API_URL}/api/transaksi/user/${userId}`;
 
-      const response = await fetch(endpoint);
+      const response = await apiFetch(endpoint);
       const data = await response.json();
 
       if (!response.ok) {
@@ -297,7 +297,7 @@ function PesananContent() {
     }
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${REUSEMARKET_API_URL}/api/transaksi/${idTransaksi}/konfirmasi-kirim`,
         {
           method: "PUT",

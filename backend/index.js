@@ -41,6 +41,26 @@ app.use(
 );
 
 app.use(express.json());
+app.set("json replacer", (key,value) =>
+  ["password","detail"].includes(key) ? undefined : value);
+const { session, owner } = require("./lib/session");
+const ownPath = owner(req => req.params.uid);
+app.use("/api/forum", require("./routes/forum"));
+app.use("/api/users/upgrade/:uid", session, ownPath, (req,res,next) =>
+  req.user.role === "BUYER" ? next() : res.sendStatus(403));
+app.use("/api/users/:uid", (req,res,next) =>
+  req.params.uid === "upgrade" && req.user ? next() : session(req,res,() => ownPath(req,res,next)));
+app.use(["/api/alamat/:uid","/api/keranjang/:uid"], session, ownPath);
+app.use("/admin", session, (req,res,next) =>
+  req.user.role === "ADMIN" ? next() : res.status(403).json({message:"Akses ditolak."}));
+app.use("/api/products", (req,res,next) => {
+  if (["GET","HEAD"].includes(req.method)) return next();
+  session(req,res,() => req.user.role === "SELLER" ? next() : res.sendStatus(403));
+});
+app.use(["/api/transaksi/user/:uid","/api/transaksi/seller/:uid"], session, ownPath);
+app.post("/api/transaksi", session, owner(req => req.body?.id_user));
+app.put("/api/transaksi/:id/konfirmasi-kirim", session, owner(req => req.body?.id_seller));
+
 
 // Root endpoint
 app.get("/", (req, res) => {
@@ -58,6 +78,11 @@ app.use("/api/keranjang", keranjangRoutes);
 app.use("/api/jasa-kirim", jasaKirimRoutes);
 app.use("/api/metode-pembayaran", metodePembayaranRoutes);
 app.use("/api/transaksi", transaksiRoutes);
+
+app.use((err,req,res,next) => {
+  if (res.headersSent) return next(err);
+  res.status(err.status || 500).json({message:"Permintaan gagal diproses."});
+});
 
 // Listener untuk local / Render
 const PORT = process.env.PORT || 5050;

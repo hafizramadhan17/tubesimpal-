@@ -1,6 +1,6 @@
 "use client";
 
-import { REUSEMARKET_API_URL } from "@/lib/api";
+import { apiFetch, REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -71,7 +71,7 @@ export default function RegisterPenjual() {
     setLoading(true);
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${REUSEMARKET_API_URL}/api/users/upgrade/${userId}`,
         {
           method: "PUT",

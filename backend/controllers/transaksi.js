@@ -141,17 +141,17 @@ const createTransaksi = async (req, res) => {
       Array.isArray(items) && items.length > 0
         ? items.map((item) => ({
             id_produk: item.id_produk,
-            kuantitas: Number(item.kuantitas) || 1,
+            kuantitas: Number(item.kuantitas ?? 1),
           }))
         : [
             {
               id_produk,
-              kuantitas: Number(kuantitas) || 1,
+              kuantitas: Number(kuantitas ?? 1),
             },
           ];
 
     for (const item of normalizedItems) {
-      if (!item.id_produk || item.kuantitas <= 0) {
+      if (!item.id_produk || !Number.isSafeInteger(item.kuantitas) || item.kuantitas <= 0) {
         return res.status(400).json({
           message: "Data produk tidak valid",
         });
@@ -189,7 +189,8 @@ const createTransaksi = async (req, res) => {
       },
     });
 
-    if (!metode) {
+    if (!metode || (metode.kode_metode !== "CASH" &&
+        (!snap.sandboxReady || !["QRIS","QRIS_PENDING"].includes(metode.kode_metode)))) {
       return res.status(404).json({
         message: "Metode pembayaran tidak ditemukan",
       });
@@ -240,6 +241,7 @@ const createTransaksi = async (req, res) => {
     const statusPembayaran =
       metode.kode_metode === "CASH" ? "BAYAR_DI_TEMPAT" : "MENUNGGU_PEMBAYARAN";
 
+    let midtransToken = null;
     const transaksi = await prisma.$transaction(async (tx) => {
       const transaksiBaru = await tx.transaksi.create({
         data: {
@@ -317,7 +319,7 @@ const createTransaksi = async (req, res) => {
         for (const item of normalizedItems) {
           await tx.produk.update({
             where: {
-              id_produk: item.id_produk,
+              id_produk: item.id_produk, stok:{gte:item.kuantitas}, status_produk:"AKTIF",
             },
             data: {
               stok: {
@@ -337,43 +339,42 @@ const createTransaksi = async (req, res) => {
         },
       });
 
-      return transaksiBaru;
-    });
-
-    let midtransToken = null;
-
-    if (metode.kode_metode === "QRIS") {
-      const parameter = {
-        transaction_details: {
-          order_id: transaksi.id_transaksi,
-          gross_amount: totalHarga,
-        },
-        expiry: {
-          unit: "minute",
-          duration: 5,
-        },
-        customer_details: {
-          first_name: transaksi.user.username,
-          email: transaksi.user.email,
-        },
-        item_details: [
-          ...transaksi.detail_transaksi.map((detail) => ({
-            id: detail.produk.id_produk,
-            price: detail.harga_satuan,
-            quantity: detail.kuantitas,
-            name: detail.produk.nama_produk,
-          })),
-          {
-            id: jasaKirim.id_jasa,
-            price: jasaKirim.harga_pengiriman,
-            quantity: 1,
-            name: jasaKirim.nama_jasa,
+      if (metode.kode_metode !== "CASH") {
+        const parameter = {
+          enabled_payments: ["gopay"],
+          transaction_details: {
+            order_id: transaksiBaru.id_transaksi,
+            gross_amount: totalHarga,
           },
-        ],
-      };
-
-      midtransToken = await snap.createTransactionToken(parameter);
-    }
+          expiry: {
+            unit: "minute",
+            duration: 5,
+          },
+          customer_details: {
+            first_name: transaksiBaru.user.username,
+            email: transaksiBaru.user.email,
+          },
+          item_details: [
+            ...transaksiBaru.detail_transaksi.map((detail) => ({
+              id: detail.produk.id_produk,
+              price: detail.harga_satuan,
+              quantity: detail.kuantitas,
+              name: detail.produk.nama_produk,
+            })),
+            {
+              id: jasaKirim.id_jasa,
+              price: jasaKirim.harga_pengiriman,
+              quantity: 1,
+              name: jasaKirim.nama_jasa,
+            },
+          ],
+        };
+  
+        midtransToken = await snap.createTransactionToken(parameter);
+      }
+  
+      return transaksiBaru;
+    }, {timeout:20000});
 
     res.status(201).json({
       message: "Transaksi berhasil dibuat",
@@ -566,6 +567,7 @@ const konfirmasiKirim = async (req, res) => {
 const handleNotification = async (req, res) => {
   try {
     const crypto = require("crypto");
+    if (!snap.sandboxReady) return res.sendStatus(503);
     const notification = req.body;
     const {
       order_id,
@@ -587,14 +589,6 @@ const handleNotification = async (req, res) => {
       .digest("hex");
 
     if (hashed !== signature_key) {
-      // remove debug log after testing
-      console.log({
-        order_id,
-        status_code,
-        gross_amount,
-        hashed,
-        signature_key
-      });
       return res.status(403).json({ message: "Signature tidak valid" });
     }
 
@@ -611,6 +605,12 @@ const handleNotification = async (req, res) => {
       return res.status(404).json({ message: "Transaksi tidak ditemukan" });
     }
 
+    const verified = await snap.transaction.status(order_id);
+    if (verified.order_id !== order_id || verified.transaction_status !== transaction_status ||
+        Number(verified.gross_amount) !== transaksi.total_harga ||
+        Number(gross_amount) !== transaksi.total_harga ||
+        (transaction_status === "capture" && verified.fraud_status !== "accept"))
+      return res.sendStatus(403);
     const currentPaymentStatus = transaksi.pembayaran?.status_pembayaran;
 
     // Mencegah duplikasi pemrosesan log tracking, stok ganda, dan overwrite status final
@@ -654,7 +654,11 @@ const handleNotification = async (req, res) => {
 
     if (statusTransaksiUpdate && statusPembayaranUpdate) {
       await prisma.$transaction(async (tx) => {
-        // Update Transaksi
+        const acquired = await tx.transaksi.updateMany({
+          where:{id_transaksi:order_id,status_transaksi:"BELUM_BAYAR"},
+          data:{status_transaksi:statusTransaksiUpdate}
+        });
+        if (!acquired.count) return;
         await tx.transaksi.update({
           where: { id_transaksi: order_id },
           data: {
@@ -678,7 +682,7 @@ const handleNotification = async (req, res) => {
         if (shouldReduceStock) {
           for (const item of transaksi.detail_transaksi) {
             await tx.produk.update({
-              where: { id_produk: item.id_produk },
+              where: { id_produk: item.id_produk, stok:{gte:item.kuantitas} },
               data: {
                 stok: {
                   decrement: item.kuantitas,
