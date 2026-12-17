@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -218,7 +219,7 @@ export default function DashboardBuyer() {
       title: "Temukan Gaya Hidup Berkelanjutan.",
       subtitle:
         "Jelajahi ribuan produk ramah lingkungan dari penjual terverifikasi dan dukung masa depan bumi dari langkah terkecil.",
-      badge: "GreenMarket Explorer",
+      badge: "ReUseMarket Explorer",
     },
     {
       image:
@@ -273,7 +274,7 @@ export default function DashboardBuyer() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await fetch("https://greenmarket-backend-7o2xj2169.vercel.app/api/categories");
+        const response = await fetch(`${REUSEMARKET_API_URL}/api/categories`);
 
         if (!response.ok) {
           throw new Error("Gagal mengambil kategori");
@@ -333,7 +334,7 @@ export default function DashboardBuyer() {
         }
 
         const response = await fetch(
-          `https://greenmarket-backend-7o2xj2169.vercel.app/api/products?${query.toString()}`,
+          `${REUSEMARKET_API_URL}/api/products?${query.toString()}`,
         );
 
         if (!response.ok) {
