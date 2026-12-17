@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -228,8 +229,8 @@ function PesananContent() {
 
       const endpoint =
         modeTarget === "seller"
-          ? `https://greenmarket-backend-7o2xj2169.vercel.app/api/transaksi/seller/${userId}`
-          : `https://greenmarket-backend-7o2xj2169.vercel.app/api/transaksi/user/${userId}`;
+          ? `${REUSEMARKET_API_URL}/api/transaksi/seller/${userId}`
+          : `${REUSEMARKET_API_URL}/api/transaksi/user/${userId}`;
 
       const response = await fetch(endpoint);
       const data = await response.json();
@@ -297,7 +298,7 @@ function PesananContent() {
 
     try {
       const response = await fetch(
-        `https://greenmarket-backend-7o2xj2169.vercel.app/api/transaksi/${idTransaksi}/konfirmasi-kirim`,
+        `${REUSEMARKET_API_URL}/api/transaksi/${idTransaksi}/konfirmasi-kirim`,
         {
           method: "PUT",
           headers: {
@@ -400,7 +401,7 @@ function PesananContent() {
       const firstItem = items[0];
 
       const sellerName =
-        firstItem?.produk?.seller?.username || "GreenMarket Store";
+        firstItem?.produk?.seller?.username || "ReUseMarket Store";
 
       const subtotal = items.reduce(
         (total, detail) => total + detail.subtotal,
@@ -562,7 +563,7 @@ function PesananContent() {
                   firstProduct?.foto_produk ||
                   firstProduct?.foto_produk_list?.[0] ||
                   firstProduct?.fotos?.[0]?.url_foto ||
-                  "https://placehold.co/120x120/e9f7ec/2fa84f?text=GreenMarket";
+                  "https://placehold.co/120x120/e9f7ec/2fa84f?text=ReUseMarket";
 
                 const totalBarang =
                   group.items.reduce(
