@@ -59,9 +59,9 @@ export default function ForumPage() {
     },
     {
       id: 3,
-      user: "Ardian Maulana",
+      user: "Pengguna Demo",
       avatar:
-        "https://ui-avatars.com/api/?name=Ardian+Maulana&background=2fa84f&color=fff",
+        "https://ui-avatars.com/api/?name=Pengguna+Demo&background=2fa84f&color=fff",
       time: "2 jam yang lalu",
       group: "#DIY_Recycle",
       content:
@@ -376,11 +376,11 @@ export default function ForumPage() {
               </svg>
             </div>
             <span className="text-sm font-black text-white tracking-tighter uppercase">
-              GreenMarket
+              ReUseMarket
             </span>
           </div>
           <p className="text-white/20 text-[10px] font-bold tracking-[3px] uppercase m-0">
-            © 2026 GREENMARKET INC. All Rights Reserved.
+            © 2026 ReUseMarket INC. All Rights Reserved.
           </p>
         </div>
       </footer>
