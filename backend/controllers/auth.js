@@ -4,7 +4,7 @@ const usernameRegex = /^[a-zA-Z0-9_]+$/;
 const passwordRegex =/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$/;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const allowedDomains = [
-  "greenmarket.com"
+  "reusemarket.com"
 ];
 
 
@@ -61,7 +61,7 @@ const loginGuest = async (req, res) => {
   try {
     let guest = await prisma.user.findUnique({
       where: {
-        email: "guest@greenmarket.local",
+        email: "guest@reusemarket.local",
       },
     });
 
@@ -69,7 +69,7 @@ const loginGuest = async (req, res) => {
       guest = await prisma.user.create({
         data: {
           username: "Guest User",
-          email: "guest@greenmarket.local",
+          email: "guest@reusemarket.local",
           password: "guest-no-login",
           role: "GUEST",
         },
