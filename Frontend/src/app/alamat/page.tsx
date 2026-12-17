@@ -439,7 +439,7 @@ export default function AlamatPage() {
               </svg>
             </div>
             <span className="text-xl font-black text-white tracking-tight uppercase">
-              Green<span className="text-[#2fa84f]">Market</span>
+              ReUse<span className="text-[#2fa84f]">Market</span>
             </span>
           </Link>
 
