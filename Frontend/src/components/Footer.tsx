@@ -18,7 +18,7 @@ export default function Footer() {
                 <path d="M12 2L3 7v9c0 5 9 7 9 7s9-2 9-7V7l-9-5z" />
               </svg>
             </div>
-            <span className="text-lg font-extrabold">GreenMarket</span>
+            <span className="text-lg font-extrabold">ReUseMarket</span>
           </div>
 
           <p className="max-w-sm text-sm leading-relaxed text-white/45">
@@ -47,7 +47,7 @@ export default function Footer() {
           </div>
 
           <p className="mt-6 text-[11px] font-semibold tracking-widest text-white/25">
-            © 2026 GREENMARKET INC.
+            © 2026 ReUseMarket INC.
           </p>
         </div>
       </div>
