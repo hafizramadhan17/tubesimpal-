@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -180,8 +181,8 @@ export default function PanelPenjual() {
   const fetchInitialData = async (uid: string) => {
     try {
       const [catRes, prodRes] = await Promise.all([
-        fetch("https://greenmarket-backend-7o2xj2169.vercel.app/api/categories"),
-        fetch(`https://greenmarket-backend-7o2xj2169.vercel.app/api/products?userId=${uid}`),
+        fetch(`${REUSEMARKET_API_URL}/api/categories`),
+        fetch(`${REUSEMARKET_API_URL}/api/products?userId=${uid}`),
       ]);
 
       if (!catRes.ok || !prodRes.ok)
@@ -431,8 +432,8 @@ export default function PanelPenjual() {
     }
 
     const url = editingProduct
-      ? `https://greenmarket-backend-7o2xj2169.vercel.app/api/products/${editingProduct.id_produk}`
-      : "https://greenmarket-backend-7o2xj2169.vercel.app/api/products";
+      ? `${REUSEMARKET_API_URL}/api/products/${editingProduct.id_produk}`
+      : `${REUSEMARKET_API_URL}/api/products`;
 
     const method = editingProduct ? "PUT" : "POST";
 
@@ -500,7 +501,7 @@ export default function PanelPenjual() {
 
     try {
       const response = await fetch(
-        `https://greenmarket-backend-7o2xj2169.vercel.app/api/products/${deleteModal.productId}?userId=${userId}`,
+        `${REUSEMARKET_API_URL}/api/products/${deleteModal.productId}?userId=${userId}`,
         { method: "DELETE" },
       );
 
