@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import FloatingInput from "@/components/auth/FloatingInput";
 import RegisterHeroPanel from "@/components/auth/RegisterHeroPanel";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
@@ -285,7 +286,7 @@ export default function RegisterPage() {
 
     setIsSubmitting(true);
     try {
-      const response = await fetch("https://greenmarket-backend-7o2xj2169.vercel.app/register", {
+      const response = await fetch(`${REUSEMARKET_API_URL}/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -407,7 +408,7 @@ export default function RegisterPage() {
                     <path d="M12 2L3 7v9c0 5 9 7 9 7s9-2 9-7V7l-9-5z" />
                   </svg>
                 </motion.div>
-                <span className="text-xl font-extrabold tracking-tight text-white">GreenMarket</span>
+                <span className="text-xl font-extrabold tracking-tight text-white">ReUseMarket</span>
               </Link>
             </motion.div>
 
