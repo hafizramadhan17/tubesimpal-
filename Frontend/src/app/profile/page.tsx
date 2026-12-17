@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import FloatingInput from "@/components/auth/FloatingInput";
 import ProfileAvatarEditor from "@/components/profile/ProfileAvatarEditor";
 import RoleBadge from "@/components/profile/RoleBadge";
@@ -78,7 +79,7 @@ export default function ProfilePage() {
     }
 
     try {
-      const response = await fetch(`https://greenmarket-backend-7o2xj2169.vercel.app/api/users/${uid}`);
+      const response = await fetch(`${REUSEMARKET_API_URL}/api/users/${uid}`);
       const data = await response.json();
 
       if (!response.ok) {
@@ -147,7 +148,7 @@ export default function ProfilePage() {
     setIsSubmitting(true);
     try {
       const response = await fetch(
-        `https://greenmarket-backend-7o2xj2169.vercel.app/api/users/${userId}`,
+        `${REUSEMARKET_API_URL}/api/users/${userId}`,
         {
           method: "PUT",
           headers: {
