@@ -6,16 +6,18 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/useToast";
 import Nav from "@/components/navbar";
 
+import {apiFetch, REUSEMARKET_API_URL} from "@/lib/api";
+const forum = REUSEMARKET_API_URL + "/api/forum";
+
 interface Post {
+  replies: {username:string; content:string}[] | null;
   id: number;
   user: string;
-  avatar: string;
   time: string;
   group: string | null;
   content: string;
   image: string | null;
   likes: number;
-  comments: number;
   isLiked: boolean;
 }
 
@@ -42,77 +44,35 @@ export default function ForumPage() {
     }
   }, []);
 
-  const [posts, setPosts] = useState<Post[]>([
-    {
-      id: 1,
-      user: "Siti Rahma",
-      avatar:
-        "https://ui-avatars.com/api/?name=Siti+Rahma&background=f1c40f&color=1a2e1f",
-      time: "1 jam yang lalu",
-      group: "#DIY_Recycle",
-      content:
-        "Wah keren banget kursi dari ban bekas! Aku juga mau coba bikin. Ada tutorialnya nggak? 🌱",
-      image: null,
-      likes: 45,
-      comments: 12,
-      isLiked: false,
-    },
-    {
-      id: 3,
-      user: "Pengguna Demo",
-      avatar:
-        "https://ui-avatars.com/api/?name=Pengguna+Demo&background=2fa84f&color=fff",
-      time: "2 jam yang lalu",
-      group: "#DIY_Recycle",
-      content:
-        "Baru saja menyelesaikan proyek kursi dari ban bekas. Sangat kokoh dan nyaman untuk taman belakang!",
-      image:
-        "https://images.unsplash.com/photo-1610990381327-0e3d9e1f8c1a?w=500&h=300&fit=crop",
-      likes: 124,
-      comments: 18,
-      isLiked: false,
-    },
-  ]);
-
-  const handleLike = (id: number) => {
-    setPosts(
-      posts.map((post) =>
-        post.id === id
-          ? {
-            ...post,
-            isLiked: !post.isLiked,
-            likes: post.isLiked ? post.likes - 1 : post.likes + 1,
-          }
-          : post,
-      ),
-    );
-  };
-
-  const handleSubmitPost = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!postContent.trim()) {
-      showToast("Konten postingan tidak boleh kosong.", "warning");
-      return;
+  const [posts,setPosts] = useState<Post[]>([]);
+  const [opened,setOpened] = useState<number|null>(null);
+  const [error,setError] = useState("");
+  async function loadPosts() {
+    try {
+      const response = await apiFetch(forum);
+      if (!response.ok) throw Error();
+      setPosts(await response.json());
+      setError("");
+    } catch { setError("Forum belum bisa dimuat."); }
+  }
+  useEffect(()=>{ void loadPosts(); },[]);
+  async function send(path:string,body:object) {
+    try {
+      const response = await apiFetch(forum+path,{method:"POST",
+        headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+      if (!response.ok) throw Error();
+      await loadPosts();
+      return true;
+    } catch { showToast("Gagal mengirim. Cek koneksi dan login kembali.","error"); return false; }
+  }
+  async function handleSubmitPost() {
+    if (!postContent.trim()) return showToast("Tulis isi postingan dulu.","warning");
+    if (await send("",{content:postContent,image:postImagePreview})) {
+      setPostContent("");
+      setPostImagePreview(null);
+      setShowPostForm(false);
     }
-
-    const newPost = {
-      id: Date.now(),
-      user: user.nama || "User",
-      avatar: `https://ui-avatars.com/api/?name=${(user.nama || "User").replace(" ", "+")}&background=2fa84f&color=fff`,
-      time: "Baru saja",
-      group: null,
-      content: postContent,
-      image: postImagePreview,
-      likes: 0,
-      comments: 0,
-      isLiked: false,
-    };
-    setPosts([newPost, ...posts]);
-    setPostContent("");
-    setPostImagePreview(null);
-    setShowPostForm(false);
-    showToast("Postingan berhasil dikirim.", "success");
-  };
+  }
 
   return (
     // ── BACKGROUND GRADASI SINKRON ──
@@ -194,7 +154,7 @@ export default function ForumPage() {
                   alt="User"
                 />
                 <button
-                  onClick={() => setShowPostForm(!showPostForm)}
+                  onClick={() => !user.role || user.role==="GUEST" ? router.push("/login") : setShowPostForm(!showPostForm)}
                   className="flex-1 text-left bg-white/5 border border-white/10 rounded-2xl px-5 py-3.5 text-[14px] text-gray-400 hover:border-[#2fa84f]/50 hover:bg-white/10 transition-all"
                 >
                   Bagikan ide hijaumu, {user.nama.split(" ")[0]}...
@@ -203,35 +163,25 @@ export default function ForumPage() {
 
               {showPostForm && (
                 <div className="mt-6 pt-6 border-t border-white/10 animate-in fade-in slide-in-from-top-4 duration-300">
-                  <textarea
+                  <textarea maxLength={2000}
                     value={postContent}
                     onChange={(e) => setPostContent(e.target.value)}
                     placeholder="Tulis sesuatu yang bermanfaat untuk bumi..."
                     className="w-full bg-black/20 border border-white/10 rounded-2xl px-4 py-4 text-[15px] text-white outline-none focus:border-[#2fa84f] focus:ring-1 focus:ring-[#2fa84f] transition-all resize-none min-h-[140px] placeholder-gray-600"
                   />
                   <div className="flex justify-between items-center mt-4">
-                    <button className="flex items-center gap-2 text-gray-400 text-[13px] font-bold hover:text-[#2fa84f] transition-colors">
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <rect
-                          x="3"
-                          y="3"
-                          width="18"
-                          height="18"
-                          rx="2"
-                          ry="2"
-                        />
-                        <circle cx="8.5" cy="8.5" r="1.5" />
-                        <polyline points="21 15 16 10 5 21" />
-                      </svg>
-                      Lampirkan Foto
-                    </button>
+                    <label className="cursor-pointer text-white text-xs">
+                      {postImagePreview ? "Ganti foto" : "Foto JPG/PNG (60 KB)"}
+                      <input hidden type="file" accept="image/jpeg,image/png" onChange={e=>{
+                        const file=e.target.files?.[0];
+                        if (!file) return;
+                        if (file.size>61440) return showToast("Foto maksimal 60 KB.","warning");
+                        const reader=new FileReader();
+                        reader.onload=()=>setPostImagePreview(String(reader.result));
+                        reader.readAsDataURL(file);
+                      }} />
+                      {postImagePreview && <img alt="Pratinjau" src={postImagePreview} className="w-16" />}
+                    </label>
                     <div className="flex gap-3">
                       <button
                         onClick={() => setShowPostForm(false)}
@@ -251,7 +201,7 @@ export default function ForumPage() {
               )}
             </div>
 
-            {/* LIST FEED */}
+            {error && <p>{error}</p>}
             {posts.map((post) => (
               <div
                 key={post.id}
@@ -259,7 +209,7 @@ export default function ForumPage() {
               >
                 <div className="flex items-center gap-4 mb-5">
                   <img
-                    src={post.avatar}
+                    src={"https://ui-avatars.com/api/?name="+encodeURIComponent(post.user)}
                     className="w-11 h-11 rounded-full border-2 border-white/10 object-cover"
                     alt="Avatar"
                   />
@@ -268,7 +218,7 @@ export default function ForumPage() {
                       {post.user}
                     </p>
                     <span className="text-[11px] text-gray-400 font-bold uppercase tracking-wide m-0">
-                      {post.time} •{" "}
+                      {new Date(post.time).toLocaleString("id-ID")} •{" "}
                       <span className="text-[#2fa84f]">
                         {post.group || "Umum"}
                       </span>
@@ -288,7 +238,7 @@ export default function ForumPage() {
 
                 <div className="flex items-center gap-4 pt-5 border-t border-white/10">
                   <button
-                    onClick={() => handleLike(post.id)}
+                    onClick={() => send("/"+post.id,{liked:!post.isLiked})}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-[800] transition-all border ${post.isLiked ? "bg-[#2fa84f]/20 text-[#2fa84f] border-[#2fa84f]/30" : "bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 border-transparent hover:border-white/10"}`}
                   >
                     <svg
@@ -303,20 +253,21 @@ export default function ForumPage() {
                     </svg>
                     {post.likes}
                   </button>
-                  <button className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 text-[13px] font-[800] text-gray-400 hover:text-white hover:bg-white/10 transition-all border border-transparent hover:border-white/10">
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                    >
-                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                    </svg>
-                    {post.comments}
+                  <button className="text-white text-sm" onClick={()=>setOpened(opened===post.id?null:post.id)}>
+                    Komentar ({post.replies?.length || 0})
                   </button>
                 </div>
+                {opened===post.id && <div className="mt-4 space-y-3 text-white">
+                  <form className="flex gap-2" onSubmit={async e=>{
+                    e.preventDefault();
+                    const form=e.currentTarget;
+                    if (await send("/"+post.id,{content:new FormData(form).get("reply")})) form.reset();
+                  }}>
+                    <input className="min-w-0 grow p-2 rounded-xl bg-white/10" name="reply" required maxLength={500} placeholder="Tulis komentar" />
+                    <button>Kirim</button>
+                  </form>
+                  {post.replies?.map((r,i)=><p className="break-words" key={i}><b>{r.username}</b> {r.content}</p>)}
+                </div>}
               </div>
             ))}
           </main>

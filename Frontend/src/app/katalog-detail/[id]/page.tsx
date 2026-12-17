@@ -1,6 +1,6 @@
 "use client";
 
-import { REUSEMARKET_API_URL } from "@/lib/api";
+import { apiFetch, REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -76,7 +76,7 @@ export default function DetailProdukPage() {
       }
 
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `${REUSEMARKET_API_URL}/api/products/${productId}`,
         );
         if (!response.ok) throw new Error("Gagal mengambil detail produk");
@@ -130,7 +130,7 @@ export default function DetailProdukPage() {
     }
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${REUSEMARKET_API_URL}/api/keranjang/${userId}`,
         {
           method: "POST",

@@ -35,6 +35,7 @@ export default function ProfileSidebar({
   const isSeller = user.role === "SELLER" || user.role === "Penjual";
 
   const handleLogout = () => {
+    localStorage.removeItem("sessionToken");
     localStorage.removeItem("userId");
     localStorage.removeItem("username");
     localStorage.removeItem("role");

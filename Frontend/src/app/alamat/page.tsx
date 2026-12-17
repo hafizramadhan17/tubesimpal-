@@ -1,6 +1,6 @@
 "use client";
 
-import { REUSEMARKET_API_URL } from "@/lib/api";
+import { apiFetch, REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -177,7 +177,7 @@ export default function AlamatPage() {
       return;
     }
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${REUSEMARKET_API_URL}/api/alamat/${userId}`,
       );
       const data = await response.json();
@@ -289,7 +289,7 @@ export default function AlamatPage() {
         nomor_hp: "+62" + formData.nomor_hp
       };
 
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -357,7 +357,7 @@ export default function AlamatPage() {
       return;
     }
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${REUSEMARKET_API_URL}/api/alamat/${userId}/${id_alamat}`,
         { method: "DELETE" },
       );

@@ -106,6 +106,7 @@ const login = async (req, res) => {
   
       res.json({
         message: "Login berhasil",
+        token: await require("../lib/session").issue(user.id),
         user: {
           id: user.id,
           username: user.username,

@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -198,7 +199,7 @@ export default function LandingPage() {
         localStorage.setItem("rememberedEmail", rememberedEmail);
       }
 
-      const response = await fetch("https://greenmarket-backend-7o2xj2169.vercel.app/guest", {
+      const response = await fetch(`${REUSEMARKET_API_URL}/guest`, {
         method: "POST",
       });
 
@@ -458,7 +459,7 @@ export default function LandingPage() {
           >
             <span className="inline-flex items-center gap-2 rounded-full border border-[#2fa84f]/20 bg-white/80 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[#2fa84f] backdrop-blur-sm">
               <span className="h-1 w-1 rounded-full bg-[#2fa84f]" />
-              Mengapa GreenMarket
+              Mengapa ReUseMarket
             </span>
 
             <h2 className="mt-5 text-3xl font-extrabold tracking-tight text-[#1a2e1f] md:text-4xl lg:text-[2.75rem]">
@@ -466,7 +467,7 @@ export default function LandingPage() {
             </h2>
 
             <p className="mt-4 text-base text-[#6b7c71] md:text-lg">
-              Dua cara GreenMarket membantu kamu dan planet—dengan pengalaman
+              Dua cara ReUseMarket membantu kamu dan planet—dengan pengalaman
               yang terasa premium dari awal.
             </p>
           </motion.div>
@@ -627,7 +628,7 @@ export default function LandingPage() {
                 </svg>
               </div>
 
-              <span className="text-lg font-extrabold">GreenMarket</span>
+              <span className="text-lg font-extrabold">ReUseMarket</span>
             </motion.div>
 
             <p className="max-w-sm text-sm leading-relaxed text-white/45">
@@ -658,7 +659,7 @@ export default function LandingPage() {
             </div>
 
             <p className="mt-6 text-[11px] font-semibold tracking-widest text-white/25">
-              © 2026 GREENMARKET INC.
+              © 2026 ReUseMarket INC.
             </p>
           </div>
         </motion.div>

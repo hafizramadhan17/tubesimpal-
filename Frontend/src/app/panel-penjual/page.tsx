@@ -1,6 +1,6 @@
 "use client";
 
-import { REUSEMARKET_API_URL } from "@/lib/api";
+import { apiFetch, REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -181,8 +181,8 @@ export default function PanelPenjual() {
   const fetchInitialData = async (uid: string) => {
     try {
       const [catRes, prodRes] = await Promise.all([
-        fetch(`${REUSEMARKET_API_URL}/api/categories`),
-        fetch(`${REUSEMARKET_API_URL}/api/products?userId=${uid}`),
+        apiFetch(`${REUSEMARKET_API_URL}/api/categories`),
+        apiFetch(`${REUSEMARKET_API_URL}/api/products?userId=${uid}`),
       ]);
 
       if (!catRes.ok || !prodRes.ok)
@@ -464,7 +464,7 @@ export default function PanelPenjual() {
     }
 
     try {
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method,
         body: payload,
       });
@@ -500,7 +500,7 @@ export default function PanelPenjual() {
     if (!deleteModal.productId) return;
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${REUSEMARKET_API_URL}/api/products/${deleteModal.productId}?userId=${userId}`,
         { method: "DELETE" },
       );

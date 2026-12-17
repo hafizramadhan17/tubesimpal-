@@ -1,7 +1,7 @@
 const prisma = require("../lib/prisma");
 
 const getAllUsers = async (req, res) => {
-  const { role } = req.query;
+  const { role } = req.user;
 
   if (role !== "ADMIN") {
     return res.status(403).json({
@@ -11,6 +11,7 @@ const getAllUsers = async (req, res) => {
 
   try {
     const users = await prisma.user.findMany({
+      select: { id:true, username:true, email:true, role:true, createdAt:true },
       orderBy: {
         createdAt: "desc",
       },
@@ -26,7 +27,7 @@ const getAllUsers = async (req, res) => {
 };
 
 const getAdminStats = async (req, res) => {
-  const { role } = req.query;
+  const { role } = req.user;
 
   if (role !== "ADMIN") {
     return res.status(403).json({
@@ -55,6 +56,11 @@ const getAdminStats = async (req, res) => {
       activeProducts,
       pendingProducts,
       totalTransactions,
+      recent: await prisma.transaksi.findMany({
+        orderBy: { tanggal_transaksi:"desc" }, take: 50,
+        select: {id_transaksi:true, tanggal_transaksi:true, total_harga:true,
+          status_transaksi:true, user:{select:{username:true}}}
+      }),
     });
   } catch (error) {
     console.error("Error fetching admin stats:", error);

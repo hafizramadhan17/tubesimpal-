@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } fr
 import { useToast } from "@/hooks/useToast";
 
 interface LoginResponse {
+  token?: string;
   message?: string;
   user?: {
     id: number | string;
@@ -304,6 +305,7 @@ export default function LoginPage() {
       const data = (await response.json()) as LoginResponse;
 
       if (response.ok && data.user) {
+        if (data.token) localStorage.setItem("sessionToken", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
         localStorage.setItem("userId", String(data.user.id));
         localStorage.setItem("userRole", data.user.role);
@@ -355,6 +357,7 @@ export default function LoginPage() {
       const data = (await response.json()) as LoginResponse;
 
       if (response.ok && data.user) {
+        if (data.token) localStorage.setItem("sessionToken", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
         localStorage.setItem("userId", String(data.user.id));
         localStorage.setItem("userRole", data.user.role);

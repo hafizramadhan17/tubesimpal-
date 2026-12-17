@@ -1,12 +1,5 @@
 const { Pool } = require('pg');
 
-// koneksi PostgreSQL
-const pool = new Pool({
-  user: 'ghizar',
-  host: 'localhost',
-  database: 'reusemarket',
-  password: 'ghizar123',
-  port: 5434,
-});
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 module.exports = { pool };

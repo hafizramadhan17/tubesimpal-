@@ -1,6 +1,6 @@
 "use client";
 
-import { REUSEMARKET_API_URL } from "@/lib/api";
+import { apiFetch, REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -75,8 +75,8 @@ export default function KeranjangPage() {
     const initializePage = async (uid: string) => {
       try {
         const [profileResult, keranjangResult] = await Promise.allSettled([
-          fetch(`${REUSEMARKET_API_URL}/api/users/${uid}`),
-          fetch(`${REUSEMARKET_API_URL}/api/keranjang/${uid}`),
+          apiFetch(`${REUSEMARKET_API_URL}/api/users/${uid}`),
+          apiFetch(`${REUSEMARKET_API_URL}/api/keranjang/${uid}`),
         ]);
 
         let profileOk = false;
@@ -238,7 +238,7 @@ export default function KeranjangPage() {
     }
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${REUSEMARKET_API_URL}/api/keranjang/${userId}/${idProduk}`,
         {
           method: "DELETE",
