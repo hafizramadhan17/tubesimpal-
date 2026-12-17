@@ -207,7 +207,7 @@ export default function Navbar({
     variant === "pesanan"
       ? "Cari pesanan Anda..."
       : variant === "detail" || variant === "toko"
-        ? "Cari produk di GreenMarket..."
+        ? "Cari produk di ReUseMarket..."
         : "Cari produk ramah lingkungan...";
 
   const logoHref =
@@ -467,7 +467,7 @@ export default function Navbar({
               scrolled ? "text-[#1a2e1f]" : "text-white"
             }`}
           >
-            GreenMarket
+            ReUseMarket
           </span>
         </Link>
 
@@ -527,7 +527,7 @@ export default function Navbar({
             </div>
 
             <span className="text-xl font-black text-white tracking-tight uppercase">
-              GreenMarket{" "}
+              ReUseMarket{" "}
               <span className="text-[#2fa84f] text-[10px] bg-[#2fa84f]/10 px-2 py-1 rounded-full ml-1 align-middle">
                 ADMIN
               </span>
