@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -59,7 +60,7 @@ export default function KeranjangPage() {
   const getProductImage = (product?: ProdukKeranjang) =>
     product?.foto_produk ||
     product?.foto_produk_list?.[0] ||
-    "https://placehold.co/160x160/e9f7ec/2fa84f?text=GreenMarket";
+    "https://placehold.co/160x160/e9f7ec/2fa84f?text=ReUseMarket";
 
   useEffect(() => {
     if (loading) return;
@@ -74,8 +75,8 @@ export default function KeranjangPage() {
     const initializePage = async (uid: string) => {
       try {
         const [profileResult, keranjangResult] = await Promise.allSettled([
-          fetch(`https://greenmarket-backend-7o2xj2169.vercel.app/api/users/${uid}`),
-          fetch(`https://greenmarket-backend-7o2xj2169.vercel.app/api/keranjang/${uid}`),
+          fetch(`${REUSEMARKET_API_URL}/api/users/${uid}`),
+          fetch(`${REUSEMARKET_API_URL}/api/keranjang/${uid}`),
         ]);
 
         let profileOk = false;
@@ -174,7 +175,7 @@ export default function KeranjangPage() {
     const groups: Record<string, KeranjangItem[]> = {};
 
     keranjangItems.forEach((item) => {
-      const sellerName = item.produk?.seller?.username || "GreenMarket Store";
+      const sellerName = item.produk?.seller?.username || "ReUseMarket Store";
       if (!groups[sellerName]) {
         groups[sellerName] = [];
       }
@@ -238,7 +239,7 @@ export default function KeranjangPage() {
 
     try {
       const response = await fetch(
-        `https://greenmarket-backend-7o2xj2169.vercel.app/api/keranjang/${userId}/${idProduk}`,
+        `${REUSEMARKET_API_URL}/api/keranjang/${userId}/${idProduk}`,
         {
           method: "DELETE",
         },
@@ -395,7 +396,7 @@ export default function KeranjangPage() {
               Keranjangmu masih kosong
             </h2>
             <p className="text-slate-300 mt-2 mb-8">
-              Yuk, jelajahi produk ramah lingkungan dari GreenMarket.
+              Yuk, jelajahi produk ramah lingkungan dari ReUseMarket.
             </p>
             <Link
               href={dashboardHref}
