@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const res = await fetch(url, {
-      headers: { "User-Agent": "GreenMarket/1.0" },
+      headers: { "User-Agent": "ReUseMarket/1.0" },
     });
     const data = await res.json();
     return NextResponse.json(data);
