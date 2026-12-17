@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
@@ -90,7 +91,7 @@ export default function AdminPanel() {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `https://greenmarket-backend-7o2xj2169.vercel.app/admin/users?role=${role}`,
+          `${REUSEMARKET_API_URL}/admin/users?role=${role}`,
         );
         const data = await response.json();
         if (response.ok) setUsers(data);
@@ -104,7 +105,7 @@ export default function AdminPanel() {
     const fetchStats = async () => {
       try {
         const response = await fetch(
-          `https://greenmarket-backend-7o2xj2169.vercel.app/admin/stats?role=${role}`,
+          `${REUSEMARKET_API_URL}/admin/stats?role=${role}`,
         );
         const data = await response.json();
         if (response.ok) setStats(data);
@@ -115,7 +116,7 @@ export default function AdminPanel() {
 
     const fetchLatestProducts = async () => {
       try {
-        const response = await fetch("https://greenmarket-backend-7o2xj2169.vercel.app/api/products");
+        const response = await fetch(`${REUSEMARKET_API_URL}/api/products`);
         const data = await response.json();
         if (response.ok) {
           setLatestProducts(Array.isArray(data) ? data.slice(0, 5) : []);
@@ -263,7 +264,7 @@ export default function AdminPanel() {
                   <Leaf className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <span className="text-xs font-black text-white tracking-wider block">GREENMARKET</span>
+                  <span className="text-xs font-black text-white tracking-wider block">ReUseMarket</span>
                   <span className="text-[9px] font-semibold text-[#2fa84f] tracking-[1.5px] uppercase">ADMIN CONSOLE</span>
                 </div>
               </div>
@@ -357,12 +358,12 @@ export default function AdminPanel() {
               {/* Ecosystem Block */}
               <div className="bg-[#07110a]/50 p-4 rounded-[20px] border border-white/5 text-center">
                 <Leaf className="w-5 h-5 text-[#2fa84f] mx-auto mb-2 animate-pulse" />
-                <p className="text-[9px] font-bold text-white tracking-wide leading-tight mb-1">GreenMarket</p>
+                <p className="text-[9px] font-bold text-white tracking-wide leading-tight mb-1">ReUseMarket</p>
                 <p className="text-[8px] text-gray-500 leading-relaxed mb-0">Ekosistem hijau untuk masa depan.</p>
               </div>
 
               <p className="text-[8px] text-gray-600 text-center tracking-wider uppercase mb-0">
-                © 2026 GreenMarket Inc. All rights reserved.
+                © 2026 ReUseMarket Inc. All rights reserved.
               </p>
             </div>
           </div>
@@ -424,7 +425,7 @@ export default function AdminPanel() {
               Selamat datang kembali, <span className="text-transparent bg-gradient-to-r from-[#2fa84f] to-[#4ade80] bg-clip-text font-black">{adminName}</span>
             </h1>
             <p className="text-gray-400 text-xs font-semibold leading-relaxed mb-6">
-              Pantau dan kelola seluruh ekosistem GreenMarket secara real-time.
+              Pantau dan kelola seluruh ekosistem ReUseMarket secara real-time.
             </p>
 
             {/* Horizontal Mini Glass Pills */}
@@ -851,7 +852,7 @@ export default function AdminPanel() {
       {/* ── FOOTER ── */}
       <footer className="bg-transparent py-8 text-center border-t border-white/5 mt-auto relative z-10">
         <p className="text-gray-600 text-[9px] font-black tracking-[4px] uppercase m-0">
-          © 2026 GREENMARKET INC. ADMINISTRATOR CONSOLE HUB.
+          © 2026 ReUseMarket INC. ADMINISTRATOR CONSOLE HUB.
         </p>
       </footer>
     </div>
