@@ -154,7 +154,7 @@ export default function TokoPage() {
               </svg>
             </div>
             <span className="text-xl font-black text-white tracking-tight uppercase hidden sm:block">
-              Green<span className="text-[#2fa84f]">Market</span>
+              ReUse<span className="text-[#2fa84f]">Market</span>
             </span>
           </Link>
         </div>
