@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -76,7 +77,7 @@ export default function DetailProdukPage() {
 
       try {
         const response = await fetch(
-          `https://greenmarket-backend-7o2xj2169.vercel.app/api/products/${productId}`,
+          `${REUSEMARKET_API_URL}/api/products/${productId}`,
         );
         if (!response.ok) throw new Error("Gagal mengambil detail produk");
 
@@ -130,7 +131,7 @@ export default function DetailProdukPage() {
 
     try {
       const response = await fetch(
-        `https://greenmarket-backend-7o2xj2169.vercel.app/api/keranjang/${userId}`,
+        `${REUSEMARKET_API_URL}/api/keranjang/${userId}`,
         {
           method: "POST",
           headers: {
@@ -418,7 +419,7 @@ export default function DetailProdukPage() {
             </div>
             <input
               type="text"
-              placeholder="Cari produk di GreenMarket..."
+              placeholder="Cari produk di ReUseMarket..."
               className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#2fa84f] transition-all placeholder:text-gray-500"
             />
           </div>
@@ -500,7 +501,7 @@ export default function DetailProdukPage() {
             href="/dashboard-buyer"
             className="hover:text-[#2fa84f] transition-colors"
           >
-            GreenMarket
+            ReUseMarket
           </Link>
           {fromToko && (
             <>
