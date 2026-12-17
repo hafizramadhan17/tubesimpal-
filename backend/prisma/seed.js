@@ -6,8 +6,8 @@ async function seedBuyer() {
   const email = process.env.SEED_BUYER_EMAIL?.trim().toLowerCase();
   const password = process.env.SEED_BUYER_PASSWORD;
 
-  if (!email || !/^[^@\s]+@greenmarket\.com$/.test(email)) {
-    throw new Error("Isi SEED_BUYER_EMAIL dengan alamat @greenmarket.com.");
+  if (!email || !/^[^@\s]+@reusemarket\.com$/.test(email)) {
+    throw new Error("Isi SEED_BUYER_EMAIL dengan alamat @reusemarket.com.");
   }
   if (!password || password.length < 8 || Buffer.byteLength(password) > 72) {
     throw new Error("SEED_BUYER_PASSWORD harus minimal 8 karakter dan maksimal 72 byte.");
