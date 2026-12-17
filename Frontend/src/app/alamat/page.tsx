@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -177,7 +178,7 @@ export default function AlamatPage() {
     }
     try {
       const response = await fetch(
-        `https://greenmarket-backend-7o2xj2169.vercel.app/api/alamat/${userId}`,
+        `${REUSEMARKET_API_URL}/api/alamat/${userId}`,
       );
       const data = await response.json();
       if (!response.ok) {
@@ -279,8 +280,8 @@ export default function AlamatPage() {
 
     try {
       const url = editingId
-        ? `https://greenmarket-backend-7o2xj2169.vercel.app/api/alamat/${userId}/${editingId}`
-        : `https://greenmarket-backend-7o2xj2169.vercel.app/api/alamat/${userId}`;
+        ? `${REUSEMARKET_API_URL}/api/alamat/${userId}/${editingId}`
+        : `${REUSEMARKET_API_URL}/api/alamat/${userId}`;
       const method = editingId ? "PUT" : "POST";
 
       const payload = {
@@ -357,7 +358,7 @@ export default function AlamatPage() {
     }
     try {
       const response = await fetch(
-        `https://greenmarket-backend-7o2xj2169.vercel.app/api/alamat/${userId}/${id_alamat}`,
+        `${REUSEMARKET_API_URL}/api/alamat/${userId}/${id_alamat}`,
         { method: "DELETE" },
       );
       const data = await response.json();
