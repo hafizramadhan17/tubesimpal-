@@ -1,5 +1,6 @@
 "use client";
 
+import { REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -70,7 +71,7 @@ export default function TokoPage() {
         setLoading(true);
 
         const response = await fetch(
-          `https://greenmarket-backend-7o2xj2169.vercel.app/api/products?userId=${sellerId}`,
+          `${REUSEMARKET_API_URL}/api/products?userId=${sellerId}`,
         );
 
         if (!response.ok) {
@@ -175,7 +176,7 @@ export default function TokoPage() {
             </div>
             <input
               type="text"
-              placeholder="Cari produk di GreenMarket..."
+              placeholder="Cari produk di ReUseMarket..."
               className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#2fa84f] transition-all placeholder:text-gray-500"
             />
           </div>
