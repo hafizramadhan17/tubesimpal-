@@ -9,6 +9,7 @@ const {
   handleNotification,
 } = require("../controllers/transaksi");
 
+router.use("/cod", require("../controllers/cod"));
 router.post("/", createTransaksi);
 router.post("/notification", handleNotification);
 router.get("/user/:id_user", getTransaksiByUser);

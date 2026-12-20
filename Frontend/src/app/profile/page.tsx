@@ -125,7 +125,7 @@ export default function ProfilePage() {
     const loadProfile = async () => {
       setIsPageLoading(true);
       await fetchProfile(userId);
-      setTimeout(() => setIsPageLoading(false), 500);
+      setTimeout(() => setIsPageLoading(false), 0);
     };
 
     loadProfile();

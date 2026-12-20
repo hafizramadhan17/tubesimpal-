@@ -479,7 +479,7 @@ export default function KeranjangPage() {
                           className="lg:hidden mt-10 w-5 h-5 accent-[#2fa84f] shrink-0"
                           aria-label={`Pilih ${item.produk.nama_produk}`}
                         />
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={getProductImage(item.produk)}
                           alt={item.produk.nama_produk}
                           className="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded-[14px] border border-white/10 bg-[#edf8e9] shrink-0"

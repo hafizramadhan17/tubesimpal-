@@ -623,7 +623,7 @@ function PembayaranContent() {
                             className="flex items-center justify-between gap-4 rounded-[18px] bg-white border border-gray-200 p-4"
                           >
                             <div className="flex items-center gap-4">
-                              <img
+                              <img loading="lazy" decoding="async"
                                 src={image}
                                 alt={item.nama_produk}
                                 className="w-[86px] h-[86px] rounded-[16px] object-cover border border-gray-200"
@@ -655,7 +655,7 @@ function PembayaranContent() {
                 ) : (
                   <div className="flex items-start justify-between gap-6">
                     <div className="flex items-start gap-6">
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={productImage}
                         alt={product!.nama_produk}
                         className="w-[120px] h-[120px] rounded-[20px] object-cover border border-gray-200 shrink-0"
@@ -913,6 +913,8 @@ function PembayaranContent() {
               </div>
 
               <div className="space-y-3 mb-6">
+                {metodePembayaran.some(m=>m.id_metode===selectedPayment && m.kode_metode==="CASH") &&
+                  <p className="rounded-xl bg-green-100 p-3 text-sm text-green-950">Bayar saat menerima barang. Ongkir dibagi rata per toko. Setelah penjual mengirim bukti, buka Pesanan Saya untuk konfirmasi atau ajukan komplain.</p>}
                 {metodePembayaran.map((item) => (
                   <label
                     key={item.id_metode}
@@ -927,7 +929,7 @@ function PembayaranContent() {
                     <input
                       type="radio"
                       name="payment"
-                      disabled={item.kode_metode === "QRIS" && (!item.tersedia || !process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY?.startsWith("SB-Mid-client-"))}
+                      disabled={item.kode_metode === "QRIS" && (!item.tersedia || !/^(?:SB-)?Mid-client-\S+$/.test(process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY || ""))}
                       checked={selectedPayment === item.id_metode}
                       onChange={() => setSelectedPayment(item.id_metode)}
                       className="w-4 h-4 accent-[#2fa84f]"

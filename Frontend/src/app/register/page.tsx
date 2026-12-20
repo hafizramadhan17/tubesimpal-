@@ -207,7 +207,7 @@ export default function RegisterPage() {
   }, [showToast]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsPageLoading(false), 900);
+    const timer = setTimeout(() => setIsPageLoading(false), 0);
     return () => clearTimeout(timer);
   }, []);
 

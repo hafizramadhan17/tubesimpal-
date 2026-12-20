@@ -148,7 +148,7 @@ export default function ForumPage() {
             {/* INPUT POSTINGAN */}
             <div className="bg-[#1a1f1b]/60 backdrop-blur-md rounded-[32px] p-6 shadow-xl border border-white/10">
               <div className="flex items-center gap-4">
-                <img
+                <img loading="lazy" decoding="async"
                   src={`https://ui-avatars.com/api/?name=${user.nama.replace(" ", "+")}&background=2fa84f&color=fff`}
                   className="w-11 h-11 rounded-full border-2 border-[#2fa84f]/20 object-cover"
                   alt="User"
@@ -180,7 +180,7 @@ export default function ForumPage() {
                         reader.onload=()=>setPostImagePreview(String(reader.result));
                         reader.readAsDataURL(file);
                       }} />
-                      {postImagePreview && <img alt="Pratinjau" src={postImagePreview} className="w-16" />}
+                      {postImagePreview && <img loading="lazy" decoding="async" alt="Pratinjau" src={postImagePreview} className="w-16" />}
                     </label>
                     <div className="flex gap-3">
                       <button
@@ -208,7 +208,7 @@ export default function ForumPage() {
                 className="bg-[#1a1f1b]/60 backdrop-blur-md rounded-[32px] p-7 shadow-xl border border-white/10 transition-all hover:border-[#2fa84f]/40"
               >
                 <div className="flex items-center gap-4 mb-5">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={"https://ui-avatars.com/api/?name="+encodeURIComponent(post.user)}
                     className="w-11 h-11 rounded-full border-2 border-white/10 object-cover"
                     alt="Avatar"
@@ -229,7 +229,7 @@ export default function ForumPage() {
                   {post.content}
                 </div>
                 {post.image && (
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={post.image}
                     className="w-full rounded-[24px] object-cover max-h-[400px] mb-5 shadow-lg"
                     alt="Post"

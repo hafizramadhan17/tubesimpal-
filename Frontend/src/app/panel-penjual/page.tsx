@@ -611,7 +611,7 @@ export default function PanelPenjual() {
                   >
                     <td className="p-6 px-8">
                       <div className="flex items-center gap-4">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={
                             p.foto_produk ||
                             p.foto_produk_list?.[0] ||
@@ -832,7 +832,7 @@ export default function PanelPenjual() {
                         key={`photo-${i}`}
                         className="relative aspect-square rounded-2xl overflow-hidden border border-white/10 group"
                       >
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={url}
                           alt={`foto ${i + 1}`}
                           className="w-full h-full object-cover"
