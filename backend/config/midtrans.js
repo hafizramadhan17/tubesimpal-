@@ -7,7 +7,8 @@ const snap = new midtransClient.Snap({
 });
 
 snap.sandboxReady = Boolean(
-  process.env.MIDTRANS_SERVER_KEY?.startsWith("SB-Mid-server-") &&
-  process.env.MIDTRANS_CLIENT_KEY?.startsWith("SB-Mid-client-")
+  process.env.MIDTRANS_SIGNATURE_SECRET_KEY?.trim() &&
+  /^(?:SB-)?Mid-server-\S+$/.test(process.env.MIDTRANS_SERVER_KEY || "") &&
+  /^(?:SB-)?Mid-client-\S+$/.test(process.env.MIDTRANS_CLIENT_KEY || "")
 );
 module.exports = snap;

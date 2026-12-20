@@ -99,6 +99,7 @@ interface Produk {
   konten_deskripsi?: string;
   catatan_penjual?: string;
 
+  id_kategori: string;
   kategori?: { nama_kategori: string };
   seller?: { username: string; email: string };
 }
@@ -329,15 +330,7 @@ export default function DashboardBuyer() {
       try {
         setLoading(true);
 
-        const query = new URLSearchParams();
-
-        if (selectedCategories.length > 0) {
-          query.append("kategori", selectedCategories.join(","));
-        }
-
-        const response = await fetch(
-          `${REUSEMARKET_API_URL}/api/products?${query.toString()}`,
-        );
+        const response = await fetch(REUSEMARKET_API_URL + "/api/products");
 
         if (!response.ok) {
           throw new Error("Gagal mengambil data produk");
@@ -357,15 +350,13 @@ export default function DashboardBuyer() {
       } finally {
         setLoading(false);
 
-        setTimeout(() => {
-          setIsPageLoading(false);
-          setShouldAnimate(true);
-        }, 500);
+        setIsPageLoading(false);
+        setShouldAnimate(true);
       }
     };
 
     loadDashboard();
-  }, [router, selectedCategories]);
+  }, [router]);
 
   const resetFilters = () => {
     setMinPrice("");
@@ -407,7 +398,7 @@ export default function DashboardBuyer() {
     );
   }
 
-  const filteredProducts = dbProducts.filter(p => (!minPrice || p.harga >= Number(minPrice)) && (!maxPrice || p.harga <= Number(maxPrice))).filter(
+  const filteredProducts = dbProducts.filter(p => !selectedCategories.length || selectedCategories.includes(p.id_kategori)).filter(p => (!minPrice || p.harga >= Number(minPrice)) && (!maxPrice || p.harga <= Number(maxPrice))).filter(
     (p) =>
       p.nama_produk?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       p.kategori?.nama_kategori
@@ -680,7 +671,7 @@ export default function DashboardBuyer() {
                     >
                       <div className="bg-[#1a1f1b]/90 backdrop-blur-md border border-white/5 rounded-[28px] overflow-hidden hover:border-[#2fa84f]/50 transition-all duration-500 flex flex-col relative shadow-xl hover:-translate-y-1 h-full">
                         <div className="relative aspect-square bg-[#0a110b] overflow-hidden">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={getProductImage(p)}
                             alt={p.nama_produk}
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-90 group-hover:opacity-100"

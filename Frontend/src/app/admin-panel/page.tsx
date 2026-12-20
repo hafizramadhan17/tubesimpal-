@@ -1,4 +1,5 @@
 "use client";
+import CodPanel from "@/components/CodPanel";
 
 import { apiFetch, REUSEMARKET_API_URL } from "@/lib/api";
 import { useRouter } from "next/navigation";
@@ -67,7 +68,7 @@ export default function AdminPanel() {
     // Efek loading saat memuat halaman (800ms)
     const timer = setTimeout(() => {
       setIsPageLoading(false);
-    }, 800);
+    }, 0);
 
     const role = localStorage.getItem("userRole");
     const savedUser = localStorage.getItem("user");
@@ -298,7 +299,7 @@ export default function AdminPanel() {
                   <span className="text-xs tracking-wide">Produk</span>
                 </Link>
                 <Link
-                  href="#transactions"
+                  href="#cod"
                   className="flex items-center gap-3 px-4 py-3 rounded-2xl text-gray-400 hover:bg-white/5 hover:text-white transition-all duration-300 no-underline font-semibold border border-transparent"
                 >
                   <Wallet className="w-4 h-4" />
@@ -559,6 +560,7 @@ export default function AdminPanel() {
           </div>
 
           {/* ── AKTIVITAS SISTEM TERBARU (LIVE BADGE & MOCKUP ROWS) ── */}
+          <div id="cod" className="mb-6 scroll-mt-24"><CodPanel mode="admin" onSaved={()=>window.location.reload()}/></div>
           <div id="transactions" className="bg-[#0d1510]/80 backdrop-blur-xl rounded-[28px] border border-white/5 shadow-2xl p-7 mb-8 scroll-mt-24">
             <div className="flex justify-between items-center mb-6">
               <div className="flex items-center gap-2">
@@ -637,7 +639,7 @@ export default function AdminPanel() {
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden text-[10px] text-[#2fa84f] font-bold">
                             {prod?.foto_produk || prod?.foto_produk_list?.[0] ? (
-                              <img src={prod?.foto_produk || prod?.foto_produk_list?.[0]} alt="p" className="w-full h-full object-cover" />
+                              <img loading="lazy" decoding="async" src={prod?.foto_produk || prod?.foto_produk_list?.[0]} alt="p" className="w-full h-full object-cover" />
                             ) : (
                               prod?.nama_produk?.charAt(0) || "P"
                             )}
@@ -721,7 +723,7 @@ export default function AdminPanel() {
                       {/* Product Image Area */}
                       <div className="h-32 bg-white/5 relative flex items-center justify-center overflow-hidden border-b border-white/5">
                         {prod?.foto_produk || prod?.foto_produk_list?.[0] ? (
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={prod?.foto_produk || prod?.foto_produk_list?.[0]}
                             alt={prod?.nama_produk || "Produk"}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

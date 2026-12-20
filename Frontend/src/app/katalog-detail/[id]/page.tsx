@@ -55,7 +55,7 @@ export default function DetailProdukPage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsPageLoading(false);
-    }, 800);
+    }, 0);
 
     const savedUser = localStorage.getItem("user");
 

@@ -196,7 +196,7 @@ export default function AlamatPage() {
     const timer = setTimeout(() => {
       setIsPageLoading(false);
       setShouldAnimate(true);
-    }, 300);
+    }, 0);
     const savedUser = localStorage.getItem("user");
     if (savedUser) {
       const userData = JSON.parse(savedUser);

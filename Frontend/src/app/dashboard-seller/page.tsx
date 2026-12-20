@@ -165,10 +165,8 @@ export default function DashboardSeller() {
       } finally {
         setLoading(false);
 
-        setTimeout(() => {
-          setIsPageLoading(false);
-          setShouldAnimate(true);
-        }, 500);
+        setIsPageLoading(false);
+        setShouldAnimate(true);
       }
     };
 
@@ -459,7 +457,7 @@ export default function DashboardSeller() {
                       >
                         <div className="bg-[#1a1f1b]/90 backdrop-blur-md border border-white/5 rounded-[28px] overflow-hidden hover:border-[#2fa84f]/50 transition-all duration-500 flex flex-col relative shadow-xl hover:-translate-y-1 h-full">
                           <div className="relative aspect-square bg-[#0a110b] overflow-hidden">
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={getProductImage(p)}
                               alt={p.nama_produk}
                               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-90 group-hover:opacity-100"

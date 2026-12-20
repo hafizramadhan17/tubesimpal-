@@ -2,6 +2,7 @@ const prisma = require("../lib/prisma");
 const snap = require("../config/midtrans");
 
 const getTransaksiInclude = (sellerId = null) => ({
+  user: { select: { username: true } },
   detail_transaksi: {
     where: sellerId
       ? {
@@ -38,24 +39,16 @@ const getTransaksiInclude = (sellerId = null) => ({
 });
 
 const updateSellerSelesaiJikaLewatSatuMenit = async (trx) => {
-  const fullTrx = await prisma.transaksi.findUnique({
-    where: {
-      id_transaksi: trx.id_transaksi,
-    },
-    include: getTransaksiInclude(),
-  });
-
-  if (!fullTrx) return trx;
-
+  if (trx.metode_pembayaran?.kode_metode === "CASH") return trx;
   const sellerIds = [
     ...new Set(
-      fullTrx.detail_transaksi
+      trx.detail_transaksi
         ?.map((detail) => detail.produk?.id_user_seller)
         .filter(Boolean),
     ),
   ];
 
-  let updatedTrx = fullTrx;
+  let updatedTrx = trx;
 
   for (const sellerId of sellerIds) {
     const logDikirim = updatedTrx.tracking_logs?.find(
@@ -227,6 +220,9 @@ const createTransaksi = async (req, res) => {
         });
       }
     }
+
+    if (metode.kode_metode === "CASH" && produkList.some(p => p.id_user_seller === userId))
+      return res.status(400).json({message:"Tidak bisa membeli produk sendiri dengan COD."});
 
     const totalProduk = normalizedItems.reduce((total, item) => {
       const produk = produkList.find((p) => p.id_produk === item.id_produk);
@@ -410,14 +406,12 @@ const getTransaksiByUser = async (req, res) => {
       },
     });
 
-    const transaksiTerupdate = [];
-
+    const rows = [];
     for (const trx of transaksi) {
-      const updated = await updateSellerSelesaiJikaLewatSatuMenit(trx);
-      transaksiTerupdate.push(updated);
+      rows.push(await updateSellerSelesaiJikaLewatSatuMenit(trx));
     }
-
-    res.json(transaksiTerupdate);
+    await require("./cod").attachCod(rows);
+    res.set("Cache-Control", "no-store").json(rows);
   } catch (error) {
     console.error("Error Get Transaksi:", error);
     res.status(500).json({
@@ -449,28 +443,26 @@ const getTransaksiBySeller = async (req, res) => {
           },
         },
       },
-      include: getTransaksiInclude(id_seller),
+      include: getTransaksiInclude(),
       orderBy: {
         tanggal_transaksi: "desc",
       },
     });
 
-    const transaksiTerupdate = [];
-
+    const rows = [];
     for (const trx of transaksi) {
-      const updated = await updateSellerSelesaiJikaLewatSatuMenit(trx);
-
-      const transaksiSeller = await prisma.transaksi.findUnique({
-        where: {
-          id_transaksi: updated.id_transaksi,
-        },
-        include: getTransaksiInclude(id_seller),
-      });
-
-      transaksiTerupdate.push(transaksiSeller);
+      rows.push(await updateSellerSelesaiJikaLewatSatuMenit(trx));
     }
-
-    res.json(transaksiTerupdate);
+    await require("./cod").attachCod(rows);
+    // Split shipping before limiting the response to this seller.
+    for (const t of rows) {
+      t.detail_transaksi = t.detail_transaksi.filter(d => d.produk.id_user_seller === id_seller);
+      if (t.cod) t.cod = t.cod.filter(g => g.seller === id_seller);
+      t.tracking_logs = t.tracking_logs.filter(l =>
+        !l.status.includes("_SELLER_") || l.status.endsWith("_SELLER_" + id_seller)
+      );
+    }
+    res.set("Cache-Control", "no-store").json(rows);
   } catch (error) {
     console.error("Error Get Transaksi Seller:", error);
     res.status(500).json({
@@ -519,7 +511,7 @@ const konfirmasiKirim = async (req, res) => {
       });
     }
 
-    if (transaksi.status_transaksi === "BELUM_BAYAR") {
+    if (["BELUM_BAYAR","BATAL","SELESAI","SELESAI_SEBAGIAN"].includes(transaksi.status_transaksi)) {
       return res.status(400).json({
         message: "Pesanan belum dibayar, belum bisa dikirim",
       });
@@ -582,10 +574,11 @@ const handleNotification = async (req, res) => {
     }
 
     // 1. Verifikasi Signature Key Midtrans untuk Keamanan
-    const serverKey = process.env.MIDTRANS_SERVER_KEY;
+    const signatureSecret = process.env.MIDTRANS_SIGNATURE_SECRET_KEY;
+    if (!signatureSecret) return res.sendStatus(503);
     const hashed = crypto
       .createHash("sha512")
-      .update(`${order_id}${status_code}${gross_amount}${serverKey}`)
+      .update(`${order_id}${status_code}${gross_amount}${signatureSecret}`)
       .digest("hex");
 
     if (hashed !== signature_key) {

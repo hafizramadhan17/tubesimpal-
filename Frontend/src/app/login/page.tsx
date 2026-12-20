@@ -223,7 +223,7 @@ export default function LoginPage() {
   }, [showToast]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsPageLoading(false), 800);
+    const timer = setTimeout(() => setIsPageLoading(false), 0);
     return () => clearTimeout(timer);
   }, []);
 

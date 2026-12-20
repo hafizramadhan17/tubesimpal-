@@ -30,7 +30,7 @@ export default function RegisterPenjual() {
     const timer = setTimeout(() => {
       setIsPageLoading(false);
       setTimeout(() => setShouldAnimate(true), 50);
-    }, 800);
+    }, 0);
 
     if (userId === null && userRole === null) {
       return () => clearTimeout(timer);

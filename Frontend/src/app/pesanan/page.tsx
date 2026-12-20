@@ -1,4 +1,5 @@
 "use client";
+import CodPanel, {type Row} from "@/components/CodPanel";
 
 import { apiFetch, REUSEMARKET_API_URL } from "@/lib/api";
 import React, { useState, useEffect, Suspense } from "react";
@@ -89,6 +90,7 @@ interface DetailTransaksi {
 }
 
 interface Transaksi {
+  cod?: Row[];
   id_transaksi: string;
   total_harga: number;
   status_transaksi: string;
@@ -120,6 +122,7 @@ interface Transaksi {
 }
 
 type OrderGroup = {
+  cod?: Row;
   id_group: string;
   id_transaksi: string;
   sellerId: number;
@@ -225,7 +228,7 @@ function PesananContent() {
     }
 
     try {
-      setIsOrderLoading(true);
+      if (!forceRefresh) setIsOrderLoading(true);
 
       const endpoint =
         modeTarget === "seller"
@@ -263,7 +266,7 @@ function PesananContent() {
     const timer = setTimeout(() => {
       setIsPageLoading(false);
       setShouldAnimate(true);
-    }, 300);
+    }, 0);
 
     const savedUser = localStorage.getItem("user");
     if (savedUser) {
@@ -277,7 +280,7 @@ function PesananContent() {
     void fetchTransactions(modeTarget);
 
     const interval = setInterval(() => {
-      void fetchTransactions(modeTarget, true);
+      if (!document.hidden) void fetchTransactions(modeTarget, true);
     }, 60000);
 
     return () => {
@@ -318,8 +321,6 @@ function PesananContent() {
       }
 
       showToast("Pesanan berhasil dikonfirmasi dikirim.", "success");
-      await fetchTransactions();
-      alert("Pesanan berhasil dikonfirmasi dikirim");
       await fetchTransactions("seller", true);
     } catch (error) {
       console.error("Gagal konfirmasi kirim:", error);
@@ -340,6 +341,7 @@ function PesananContent() {
       return "BELUM_BAYAR";
     }
 
+    if (logs.some(log => log.status === "COD_BATAL_SELLER_"+sellerId)) return "BATAL";
     const selesai = logs.some(
       (log) => log.status === `SELESAI_SELLER_${sellerId}`,
     );
@@ -409,6 +411,7 @@ function PesananContent() {
       );
 
       return {
+        cod: trx.cod?.find(g => g.seller === sellerId),
         id_group: `${trx.id_transaksi}-${sellerId}`,
         id_transaksi: trx.id_transaksi,
         sellerId,
@@ -420,8 +423,11 @@ function PesananContent() {
         alamat: trx.alamat,
         jasa_kirim: trx.jasa_kirim,
         metode_pembayaran: trx.metode_pembayaran,
-        pembayaran: trx.pembayaran,
-        tracking_logs: trx.tracking_logs,
+        pembayaran: trx.metode_pembayaran?.kode_metode==="CASH" && trx.tracking_logs.some(l=>l.status==="COD_BATAL_SELLER_"+sellerId)
+          ? {status_pembayaran:"DIBATALKAN"} :
+          trx.tracking_logs.some(l=>["COD_TERIMA_SELLER_"+sellerId,"COD_LUNAS_SELLER_"+sellerId].includes(l.status))
+          ? {status_pembayaran:"LUNAS"} : trx.pembayaran,
+        tracking_logs: trx.tracking_logs.filter(log => !log.status.includes("_SELLER_") || log.status.endsWith("_SELLER_"+sellerId)),
         status_pengiriman: getSellerShippingStatus(
           sellerId,
           trx.tracking_logs,
@@ -447,6 +453,7 @@ function PesananContent() {
 
     if (activeTab === "dikemas") return statusPengiriman === "DIKEMAS";
     if (activeTab === "dikirim") return statusPengiriman === "DIKIRIM";
+    if (activeTab === "batal") return statusPengiriman === "BATAL";
     if (activeTab === "selesai") return statusPengiriman === "SELESAI";
 
     return true;
@@ -458,6 +465,7 @@ function PesananContent() {
     { id: "dikemas", name: "Dikemas" },
     { id: "dikirim", name: "Dikirim" },
     { id: "selesai", name: "Selesai" },
+    { id: "batal", name: "Batal" },
   ];
 
   const selectedTotalProduk =
@@ -615,7 +623,7 @@ function PesananContent() {
                     {/* Body Pesanan */}
                     <div className="p-7 flex gap-6 border-b border-white/5">
                       <div className="w-24 h-24 bg-[#0a110b] rounded-[20px] flex items-center justify-center border border-white/10 overflow-hidden shadow-inner">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={productImage}
                           alt={firstProduct?.nama_produk || "Produk"}
                           className="w-full h-full object-cover"
@@ -671,7 +679,7 @@ function PesananContent() {
                           </div>
 
                           <p className="font-bold text-white text-[16px] whitespace-nowrap mt-2 sm:mt-0">
-                            Rp {totalPesanan.toLocaleString("id-ID")}
+                            Subtotal Rp {totalPesanan.toLocaleString("id-ID")}
                           </p>
                         </div>
                       </div>
@@ -721,6 +729,9 @@ function PesananContent() {
                         ) : null}
                       </div>
                     </div>
+                    {group.metode_pembayaran?.kode_metode==="CASH" &&
+                      <CodPanel initial={group.cod} mode={orderMode} key={group.tracking_logs.length} path={group.id_transaksi+"/"+group.sellerId}
+                        onSaved={()=>void fetchTransactions(orderMode,true)}/>}
                   </div>
                 );
               })}
@@ -737,7 +748,7 @@ function PesananContent() {
 
       {selectedTracking && (
         <div className="fixed inset-0 z-[300] bg-black/70 flex items-center justify-center p-6">
-          <div className="bg-[#1a1f1b] border border-white/10 rounded-[28px] w-full max-w-xl shadow-2xl overflow-hidden">
+          <div className="bg-[#1a1f1b] border border-white/10 rounded-[28px] w-full max-w-xl shadow-2xl max-h-[85vh] overflow-y-auto">
             <div className="p-6 border-b border-white/10 flex justify-between items-center">
               <div>
                 <h3 className="text-xl font-black text-white">
@@ -808,7 +819,7 @@ function PesananContent() {
                   </span>
 
                   <span className="text-[#2fa84f] font-black text-sm">
-                    Rp {selectedOngkir.toLocaleString("id-ID")}
+                    {selectedTracking.metode_pembayaran?.kode_metode==="CASH" ? "Lihat ongkir di kartu COD" : "Rp "+selectedOngkir.toLocaleString("id-ID")}
                   </span>
                 </div>
               </div>
